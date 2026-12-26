@@ -41,3 +41,7 @@ rollout.py 最后两个可选参数依次是执行步长与起始编号。默认
 ```
 
 ablate.ps1 运行 BC、Flow、ACT 的 2 和 10 步执行消融。overnight.ps1 等待模型完整落盘，随后运行 SmolVLA 训练及 5、2、10 步闭环。两者默认读取 drawer22。report.py 将完整十次结果汇总到 docs/results，跳过复跑片段和未完成 CSV。
+
+## 本次恢复
+
+在已保存第 500 步权重的本机运行目录内，resume.ps1 顺序执行恢复、评估、结果汇总。优先读取 resume.pt，若无完整断点仅支持本次 500 步历史。新实验从 smol.py 开始。paired.ps1 是本轮追加 ACT 测试的调度器，先等待 runs/smol500 下的测试结束。保持机器唤醒，避免训练和多个渲染进程并行。

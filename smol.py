@@ -114,10 +114,39 @@ def train(tag, steps):
     rng = np.random.default_rng(42)
     val = [batch([va[i]]) for i in np.linspace(0, len(va) - 1, 16, dtype=int)]
     best = float("inf")
-    with (out / "smol.md").open("x") as log:
-        print("step | 16-window MAE | peak MiB\n---|---|---", file=log)
-        for step in range(steps + 1):
-            if step % 500 == 0 or step == steps:
+    first = 0
+    resume = out / "resume.pt"
+    history = out / "smol.md"
+    if "--resume" in sys.argv:
+        if resume.exists():
+            saved = torch.load(resume, map_location="cpu", weights_only=True)
+            net.load_state_dict(saved["params"], strict=False)
+            opt.load_state_dict(saved["opt"])
+            rng.bit_generator.state = saved["rng"]
+            torch.set_rng_state(saved["cpu"])
+            torch.cuda.set_rng_state(saved["cuda"])
+            first, best = saved["step"], saved["best"]
+            del saved
+        else:
+            # One-time recovery from the original weights-only checkpoint.
+            assert history.read_text().splitlines()[-1].startswith("500 | 0.167549")
+            saved, old_mu, old_sd = torch.load(out / "smol.pt", weights_only=True)
+            assert (
+                set(saved) == set(params)
+                and torch.allclose(mu, old_mu)
+                and torch.allclose(sd, old_sd)
+            )
+            net.load_state_dict(saved, strict=False)
+            del saved
+            first, best = 500, 0.167549
+            rng.integers(len(tr), size=2 * first)
+            print("warm restart at 500, fresh AdamW and torch RNG", flush=True)
+        print("resume", first, flush=True)
+    with history.open("a" if first else "x") as log:
+        if first == 0:
+            print("step | 16-window MAE | peak MiB\n---|---|---", file=log)
+        for step in range(first, steps + 1):
+            if (step % 500 == 0 or step == steps) and (step != first or first == 0):
                 with torch.no_grad(), torch.random.fork_rng(devices=[0]):
                     torch.manual_seed(123)
                     net.eval()
@@ -138,6 +167,20 @@ def train(tag, steps):
                             out / "smol.tmp",
                         )
                         (out / "smol.tmp").replace(out / "smol.pt")
+            if step > first and (step % 250 == 0 or step == steps):
+                torch.save(
+                    dict(
+                        params={k: p.detach() for k, p in params.items()},
+                        opt=opt.state_dict(),
+                        rng=rng.bit_generator.state,
+                        cpu=torch.get_rng_state(),
+                        cuda=torch.cuda.get_rng_state(),
+                        step=step,
+                        best=float(best),
+                    ),
+                    out / "resume.tmp",
+                )
+                (out / "resume.tmp").replace(resume)
             if step == steps:
                 break
             net.train()
