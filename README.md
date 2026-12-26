@@ -30,3 +30,7 @@
 |vendor/|上游 LeRobot 源码快照，版本区别见复现说明|
 
 执行步长实验共 90 次，详见[完整结果](docs/results/README.md)。其中 ACT 每 2 步重规划时成功 6/10。单独的 [SmolVLA 微调记录](docs/results/smol.md) 使用固定 16 个窗口抽样验证，不能与全量验证集数值直接比较。
+
+## 追加 20 对初态
+
+在 [10 至 29 号初态](docs/results/paired.md) 上使用同一 ACT 权重，每 2 步重规划成功 13/20，每 5 步成功 7/20。差异集中在 8 对结果不一致的初态上，7 对偏向短窗口。样本有限，仍需扩大测试。[SmolVLA 第 500 步](docs/results/smol500.csv) 在首组 10 个初态均未成功。
