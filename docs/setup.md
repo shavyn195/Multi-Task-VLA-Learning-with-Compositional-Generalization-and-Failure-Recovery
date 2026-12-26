@@ -30,3 +30,14 @@ $py='D:/Programe_Env/vla4060/Scripts/python.exe'
 ```
 
 rollout.py 最后两个可选参数依次是执行步长与起始编号。默认 5 和 0。相同参数重复运行会替换对应 CSV。smoke.py 检测随机初始化网络的前向、反向、采样和输出形状。smol.py 单独加载预训练参数。下载脚本依赖 curl.exe。
+
+复现实验时用下列命令锁定已有 23 条轨迹。版本清单见 environment.txt。处理器与模型需预先下载。smol.py 训练完成前请勿启动对应评测。
+
+```powershell
+& $py dataset.py docs/results/split.json
+& $py train.py repeat 10000 docs/results/split.json
+& $py -m unittest test_train
+& $py report.py drawer22
+```
+
+ablate.ps1 运行 BC、Flow、ACT 的 2 和 10 步执行消融。overnight.ps1 等待模型完整落盘，随后运行 SmolVLA 训练及 5、2、10 步闭环。两者默认读取 drawer22。report.py 将完整十次结果汇总到 docs/results，跳过复跑片段和未完成 CSV。

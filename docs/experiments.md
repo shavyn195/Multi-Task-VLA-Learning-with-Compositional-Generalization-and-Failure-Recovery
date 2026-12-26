@@ -22,3 +22,15 @@ BC 在 5、6、7 号成功，条件流在 3 号成功。第 5 号单独复跑 11
 - 多次 TLS 中断及 wheel 校验失败，失败包未安装。改用分块校验和本地缓存。整包 HDF5 下载不完整，未用于训练。Parquet 下载中断后保留已解析的子集。
 - Windows 缺 DLL、强制 EGL 和中文资源路径分别由 windows.ps1、英文运行副本解决。原有二维推物目录没有参与实验。
 - ACT 使用 LeRobot CVAE，ResNet18 从头训练，模型宽度 128，编码器 2 层。SmolVLA 使用 256px 双视角与 10 步动作窗口，运行时从本地处理器和权重构建。
+
+## 已验证的基线与消融
+
+详见 [同初态闭环表](results/README.md)。ACT 跑完 5000 步，开发集最低 MAE 0.085038（第 500 步），默认执行 5 步时成功 2/10。BC 在执行步长 2、5、10 时分别为 2/10、3/10、4/10。单组仅十次，不能从这个排序断言长步长普遍更优。
+
+## 预训练与校验
+
+lerobot/smolvla_base 的 model.safetensors 共 906712520 字节，分块合并后通过上游 SHA-256 校验，散列 7cd549ac2351fb069c0ddb3c34ad2d09cfc92b56a15dccdfc2e41467aaca01eb。权重键和形状均与当前模型匹配。处理器下载时一个 tokenizer.json 解析失败，已移出并用本地词表及 merges 重建。实际训练日志在 runs/drawer22-smol.log，指标在 runs/drawer22/smol.md。
+
+## 代码检查
+
+python -m unittest test_train 通过两项检查，覆盖连续动作块的起止索引、双视角和状态形状、两个轻量策略的反向传播与采样形状。smoke.py 另测实际 LeRobot 模型结构。逐次复跑可能有浮点及物理仿真差异。
