@@ -168,7 +168,7 @@ def report(final=False):
                     decision = "保留" if d >= 2 else "不保留"
                 lines += [
                     "",
-                    f"{k} 对默认配置净增 {d} 次。独有成功 {w} 对，独有失败 {l} 对。双侧精确 McNemar p={p:.4f}，延迟降低 {1-ratio:.1%}。工程判断为{decision}。",
+                    f"{k} 对默认配置净增 {d} 次。独有成功 {w} 对，独有失败 {l} 对。双侧精确 McNemar p={p:.4f}，延迟变化 {ratio-1:+.1%}。相对默认组的预设门槛判断为{decision}（最终取舍另见总结）。",
                 ]
         (docs / (title + ".md")).write_text("\n".join(lines) + "\n", encoding="utf8")
 

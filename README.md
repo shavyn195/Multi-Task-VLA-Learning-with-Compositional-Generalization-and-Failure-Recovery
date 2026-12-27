@@ -8,6 +8,12 @@
 
 训练输出保存在 runs/<实验名>，包括 split.json、metrics.md、模型权重、闭环 CSV 和 MP4。训练数据、权重与视频只保存在本地。
 
+## 第二轮 · 积分步数和时序融合
+
+[实验结论与运行命令](docs/round2/README.md) · [筛选集](docs/round2/dev.md) · [确认集](docs/round2/confirm.md) · [更换噪声复测](docs/round2/repeat.md)
+
+在 lab 根目录运行 D:/Programe_Env/vla4060/Scripts/python.exe demo.py 可启动优化版 LIBERO 仿真，默认积分 8 步、执行 10 步。传入 --preset fusion 可改为积分 8 步、执行 5 步并融合。原 rollout.py 基线保持不变。需要本地 8000 步权重。以下为第一轮结果，随机种子与本轮不同。
+
 ## SmolVLA 真正拉开抽屉了吗？
 
 ![SmolVLA 在 7 号初态拉开中间抽屉](docs/smol-success.jpg)

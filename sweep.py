@@ -60,7 +60,7 @@ def inputs(o, ids, mu, sd):
 
 
 @torch.no_grad()
-def run(configs, indices):
+def run(configs, indices, noise_base=42000):
     torch.manual_seed(42)
     np.random.seed(42)
     net, ids, mu, sd = load()
@@ -112,7 +112,7 @@ def run(configs, indices):
                     torch.cuda.synchronize()
                     net.reset()
                     warm.add(n)
-                g = torch.Generator(device="cuda").manual_seed(seed)
+                g = torch.Generator(device="cuda").manual_seed(noise_base + i)
                 prev = z = None
                 left = k = 0
                 lat, ks, gaps, actions, video = [], [], [], [], []
@@ -147,6 +147,7 @@ def run(configs, indices):
                     name=name,
                     init=i,
                     seed=seed,
+                    noise_seed=noise_base + i,
                     success=int(env.check_success()),
                     steps=j + 1,
                     seconds=time.perf_counter() - start,
