@@ -134,8 +134,13 @@ def report(final=False):
                 if ref != base:
                     selected.append(ref)
                 selected.append(quality)
+                if speed == "student-2-10" and quality == "blend-10-5":
+                    selected.extend(
+                        ["iid-2-5", "student-2-5", "blend-2-5", "combined-2-5"]
+                    )
                 if speed and not speed.startswith("student"):
                     m, _, h = quality.split("-")
+                    selected.append(f"iid-{speed.split('-')[1]}-{h}")
                     selected.append(f"{m}-{speed.split('-')[1]}-{h}")
             selected = list(
                 dict.fromkeys(selected + ["iid-2-10", "iid-4-10", "iid-8-10"])

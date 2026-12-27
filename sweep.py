@@ -28,7 +28,7 @@ def plan(mode, a, prev, k, default):
     gap = None
     if prev is not None and k < 10:
         gap = float(np.abs(a[: 10 - k, :6] - prev[k:, :6]).mean())
-        if mode in ("blend", "both"):
+        if mode in ("blend", "both", "combined"):
             a[: 10 - k, :6] = (a[: 10 - k, :6] + prev[k:, :6]) / 2
     if mode == "dynamic":
         default = 5 if np.linalg.norm(a[:, :3], axis=1).mean() < 0.3 else 10
@@ -86,9 +86,10 @@ def run(configs, indices):
                 "dynamic",
                 "turn",
                 "student",
+                "combined",
             )
             net.model.config.num_steps = n
-            if mode == "student":
+            if mode in ("student", "combined"):
                 correct = adapter().cuda().eval()
                 correct.load_state_dict(
                     torch.load(out / "student.pt", weights_only=True)
@@ -124,7 +125,7 @@ def run(configs, indices):
                         z = noise_for(mode, fresh, z, k)
                         b = inputs(o, ids, mu, sd)
                         pred = net.predict_action_chunk(b.copy(), noise=z)
-                        if mode == "student":
+                        if mode in ("student", "combined"):
                             pred = pred + correct(features(pred, z, b))
                         a = pred[0].cpu().numpy()
                         assert np.isfinite(a).all()
