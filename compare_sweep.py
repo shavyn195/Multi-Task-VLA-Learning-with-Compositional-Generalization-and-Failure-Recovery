@@ -137,6 +137,9 @@ def report(final=False):
                 if speed and not speed.startswith("student"):
                     m, _, h = quality.split("-")
                     selected.append(f"{m}-{speed.split('-')[1]}-{h}")
+            selected = list(
+                dict.fromkeys(selected + ["iid-2-10", "iid-4-10", "iid-8-10"])
+            )
             (out / "selection.json").write_text(
                 json.dumps(dict(speed=speed, quality=quality, configs=selected))
             )
